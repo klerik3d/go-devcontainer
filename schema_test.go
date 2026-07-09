@@ -10,9 +10,9 @@ import (
 // from the vendored schema. It records the keys of each "properties"
 // object without descending into the property sub-schemas, so nested
 // options (build.args, features' legacy entries, ...) are not collected.
-func schemaProperties(t *testing.T) map[string]bool {
+func schemaProperties(t *testing.T, file string, skipDefinitions map[string]bool) map[string]bool {
 	t.Helper()
-	data, err := os.ReadFile("schema/devContainer.base.schema.json")
+	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,10 +20,6 @@ func schemaProperties(t *testing.T) map[string]bool {
 	if err := json.Unmarshal(data, &root); err != nil {
 		t.Fatal(err)
 	}
-
-	// These definitions describe nested values referenced from inside
-	// top-level properties, not top-level properties themselves.
-	skipDefinitions := map[string]bool{"Mount": true, "buildOptions": true}
 
 	props := make(map[string]bool)
 	var walk func(node any)
@@ -64,7 +60,10 @@ func schemaProperties(t *testing.T) map[string]bool {
 // schema is updated and brings new properties, this test fails until each
 // one is added to the support registry (and, normally, the struct).
 func TestRegistryCoversSchema(t *testing.T) {
-	props := schemaProperties(t)
+	// Mount and buildOptions describe nested values referenced from inside
+	// top-level properties, not top-level properties themselves.
+	props := schemaProperties(t, "schema/devContainer.base.schema.json",
+		map[string]bool{"Mount": true, "buildOptions": true})
 	if len(props) == 0 {
 		t.Fatal("no properties extracted from schema")
 	}
@@ -87,6 +86,27 @@ func TestStructCoversRegistry(t *testing.T) {
 	for name := range registry {
 		if !fields[name] {
 			t.Errorf("registry entry %q has no DevContainer struct field", name)
+		}
+	}
+}
+
+// TestFeatureCoversSchema is the drift tripwire for the feature manifest
+// schema: every top-level property must be a Feature struct field.
+func TestFeatureCoversSchema(t *testing.T) {
+	props := schemaProperties(t, "schema/devContainerFeature.schema.json",
+		map[string]bool{"Mount": true})
+	// The options sub-schema nests its variants in definitions-free oneOf
+	// branches; drop the option descriptor keys collected from them.
+	for _, nested := range []string{"default", "description", "type", "enum", "proposals"} {
+		delete(props, nested)
+	}
+	if len(props) == 0 {
+		t.Fatal("no properties extracted from feature schema")
+	}
+	fields := knownJSONFields[Feature]()
+	for name := range props {
+		if !fields[name] {
+			t.Errorf("feature schema property %q has no Feature struct field", name)
 		}
 	}
 }

@@ -1,3 +1,9 @@
-source: https://github.com/devcontainers/spec/blob/main/schemas/devContainer.base.schema.json
-commit: d424cc157e9a110f3bf67d311b46c7306d5a465d
-fetched: 2026-07-09
+devContainer.base.schema.json:
+  source: https://github.com/devcontainers/spec/blob/main/schemas/devContainer.base.schema.json
+  commit: d424cc157e9a110f3bf67d311b46c7306d5a465d
+  fetched: 2026-07-09
+
+devContainerFeature.schema.json:
+  source: https://github.com/devcontainers/spec/blob/main/schemas/devContainerFeature.schema.json
+  commit: 1b2baddb5f1071ca0e8bcb7eb56dbc9d3e4a674f
+  fetched: 2026-07-09

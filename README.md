@@ -48,17 +48,34 @@ case devcontainer.OrchestrationCompose:    // use d.DockerComposeFile, d.Service
 }
 ```
 
+## Features and image metadata
+
+Beyond the core document, the library covers the pure-logic parts of the
+spec's Features and image metadata chapters:
+
+- `ParseFeatureRef` — typed feature identifiers (OCI / tarball / local /
+  legacy), `DecodeFeatureOptions` for option values, `ParseFeature` for
+  `devcontainer-feature.json` manifests (lossless, like `DevContainer`).
+- `InstallOrder` — the spec's round-based installation-order algorithm over
+  `dependsOn`, `installsAfter`, and `overrideFeatureInstallOrder`. The
+  caller supplies the dependency closure; fetching manifests from
+  registries is out of scope.
+- `ParseImageMetadata` / `Merge` — decode the `devcontainer.metadata` image
+  label and merge layers into a `MergedConfiguration` per the spec's merge
+  logic (booleans OR, lists union, maps merge with later layers winning,
+  every layer's lifecycle hooks kept).
+
 ## Spec coverage
 
-Every top-level property of the spec schema is typed on the `DevContainer`
-struct. Two properties are deliberately **opaque** (recognized, preserved as
-raw JSON, not interpreted): `features` (options vary per feature; resolution
-and installation are out of scope for now) and `customizations`
-(tool-specific by definition). `additionalProperties` is a spec-sanctioned
-free-form bag and is also kept raw. Everything else is fully modeled.
+Every top-level property of both vendored schemas is typed. Two document
+properties are deliberately **opaque** (recognized, preserved as raw JSON,
+not interpreted): `features` option values (free-form per feature; use
+`DecodeFeatureOptions`) and `customizations` (tool-specific by definition).
+`additionalProperties` is a spec-sanctioned free-form bag and is also kept
+raw. Everything else is fully modeled.
 
-Not in scope (yet): feature resolution/installation, image metadata
-(`devcontainer.metadata` label) merging, lockfiles, templates.
+Not in scope (yet): fetching features from OCI registries, feature
+installation, lockfiles, templates.
 
 ## Tracking the spec
 

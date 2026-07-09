@@ -7,12 +7,21 @@ import (
 	"github.com/tailscale/hujson"
 )
 
-// Parse decodes a devcontainer.json document. Comments and trailing commas
-// (JSONC), which the spec permits, are accepted.
-func Parse(data []byte) (*DevContainer, error) {
+// standardize converts JSONC (comments, trailing commas) to standard JSON.
+func standardize(data []byte) ([]byte, error) {
 	std, err := hujson.Standardize(data)
 	if err != nil {
 		return nil, fmt.Errorf("devcontainer: invalid JSONC: %w", err)
+	}
+	return std, nil
+}
+
+// Parse decodes a devcontainer.json document. Comments and trailing commas
+// (JSONC), which the spec permits, are accepted.
+func Parse(data []byte) (*DevContainer, error) {
+	std, err := standardize(data)
+	if err != nil {
+		return nil, err
 	}
 	var d DevContainer
 	if err := d.UnmarshalJSON(std); err != nil {

@@ -13,8 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Diff vendored schema against upstream
+      - name: Diff vendored schemas against upstream
         run: |
-          curl -fsSL -o upstream.schema.json \
-            https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.base.schema.json
-          diff -u schema/devContainer.base.schema.json upstream.schema.json
+          for name in devContainer.base.schema.json devContainerFeature.schema.json; do
+            curl -fsSL -o "upstream-$name" \
+              "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/$name"
+            diff -u "schema/$name" "upstream-$name"
+          done
