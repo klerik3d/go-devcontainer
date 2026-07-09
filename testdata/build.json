@@ -1,0 +1,21 @@
+{
+	"name": "Built",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": "..",
+		"args": { "VARIANT": "1.23" },
+		"cacheFrom": "ghcr.io/acme/cache",
+		"target": "dev"
+	},
+	"appPort": 8080,
+	"features": {
+		"ghcr.io/devcontainers/features/go:1": { "version": "1.23" }
+	},
+	"hostRequirements": { "cpus": 4, "memory": "8gb", "gpu": "optional" },
+	"onCreateCommand": {
+		"install": "make deps",
+		"lint": ["make", "lint"]
+	},
+	"waitFor": "onCreateCommand",
+	"privileged": false
+}

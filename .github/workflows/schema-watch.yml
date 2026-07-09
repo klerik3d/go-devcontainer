@@ -1,0 +1,20 @@
+# Fails when the upstream Dev Container schema diverges from the vendored
+# copy in schema/. To resolve: re-vendor the schema, update schema/UPSTREAM,
+# and satisfy TestRegistryCoversSchema for any new properties.
+name: Schema watch
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diff vendored schema against upstream
+        run: |
+          curl -fsSL -o upstream.schema.json \
+            https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.base.schema.json
+          diff -u schema/devContainer.base.schema.json upstream.schema.json

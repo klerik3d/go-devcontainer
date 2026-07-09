@@ -1,0 +1,9 @@
+// Docker Compose-based configuration.
+{
+	"name": "Composed",
+	"dockerComposeFile": ["docker-compose.yml", "docker-compose.dev.yml"],
+	"service": "app",
+	"runServices": ["db"],
+	"workspaceFolder": "/workspace",
+	"shutdownAction": "stopCompose"
+}

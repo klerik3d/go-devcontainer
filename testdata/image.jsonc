@@ -1,0 +1,25 @@
+// Image-based configuration exercising JSONC syntax, polymorphic values,
+// and an unknown property.
+{
+	"name": "Sandbox",
+	"image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+	"forwardPorts": [3000, "db:5432"],
+	"containerEnv": {
+		"WORKDIR": "${containerWorkspaceFolder}",
+	},
+	"remoteEnv": {
+		"PATH": "${containerEnv:PATH}",
+		"UNSET_ME": null
+	},
+	"remoteUser": "vscode",
+	"mounts": [
+		"source=cache,target=/cache,type=volume,readonly",
+		{ "type": "bind", "source": "/var/run/docker.sock", "target": "/var/run/docker.sock" }
+	],
+	"postCreateCommand": "npm install", // shell form
+	"postStartCommand": ["node", "server.js"],
+	"customizations": {
+		"vscode": { "extensions": ["golang.go"] }
+	},
+	"x-agentTool": { "priority": 7 },
+}
