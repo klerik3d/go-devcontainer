@@ -64,6 +64,25 @@ spec's Features and image metadata chapters:
   label and merge layers into a `MergedConfiguration` per the spec's merge
   logic (booleans OR, lists union, maps merge with later layers winning,
   every layer's lifecycle hooks kept).
+- `ParseLockfile` / `LockfileEntry` — the `devcontainer-lock.json` format.
+
+## Fetching features
+
+The `fetch` subpackage downloads features and resolves the dependency
+closure; the core package stays network-free:
+
+```go
+c := &fetch.Client{}
+features, err := c.ResolveFeatures(ctx, d) // fetched, closed over dependsOn, install-ordered
+lock := fetch.Lockfile(features)           // pin what was resolved
+err = fetch.Verify(features[0].Fetched, entry) // check against an existing lockfile
+```
+
+It speaks the OCI distribution API with anonymous bearer-token auth (plus
+optional credentials), verifies manifest and layer digests, reads the
+`dev.containers.metadata` annotation when present, and also handles HTTPS
+tarball and local (`./...`) references. Installing features (running
+`install.sh` in the container) remains the consuming tool's job.
 
 ## Spec coverage
 
@@ -74,8 +93,7 @@ not interpreted): `features` option values (free-form per feature; use
 `additionalProperties` is a spec-sanctioned free-form bag and is also kept
 raw. Everything else is fully modeled.
 
-Not in scope (yet): fetching features from OCI registries, feature
-installation, lockfiles, templates.
+Not in scope (yet): feature installation, templates.
 
 ## Tracking the spec
 
